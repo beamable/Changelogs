@@ -5,6 +5,35 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- `Services.Auth.BatchAccounts(request)` looks up many players in one call. It can narrow them by a stat filter, and returns each remaining player's account and the requested stat values, in each stat's own type. The request and response are the generated `AuthV2BatchAccountsRequest` and `AuthV2BatchAccountsResponse`; `BatchAccountsHelper` builds the filter, criteria and stats to request, and its `GetStat` extension reads a value back as text. Requests over 500 players are paged automatically.
+- The generated `IBeamAuthApi` has `PostBatch` for the `POST /api/accounts/batch` endpoint.
+### Fixed
+- Generate valid OpenAPI component keys and references for tuple callable types, while preserving C# type metadata. Invalid generated schemas now report their validation errors directly.
+
+## [7.3.0] - 2026-10-08
+
+### Changed
+
+- Replace `xunit` dependency with `xunit.v3.mtp-off` in version `4.0.1`.
+- Update `Microsoft.CodeAnalysis.CSharp` dependencies to `4.8.0`.
+- Update `Microsoft.CodeAnalysis.CSharp.Analyzer.Testing` dependencies to `1.1.3`.
+- Update `Microsoft.CodeAnalysis.CSharp.CodeFix.Testing` dependencies to `1.1.3`.
+- Update Microservices `OpenTelemetry` dependencies to `1.18.0`.
+
+### Fixed
+
+- Allow top-level `JSON arrays` (request bodies using [] rather than {}) in microservice requests when handlers have no body-bound parameters, including handlers with injected dependencies. Handlers can deserialize the array through `Context.Body`; handlers with body-bound parameters receive an explanatory `400 response`.
+- `Services.Inventory.GetCurrent()` and `GetCurrent("")` now omit the empty scope query parameter, which could leave inventory requests pending on runtimes 7.1.0 through 7.2.3. `GetCurrent(null)` also treats the scope as omitted instead of throwing before sending the request.
+
+## [7.2.3] - 2026-08-26
+
+### Added
+
+- Cache OpenAPI docs schema on first use.
+
 ## [7.2.1] - 2026-06-30
 
 ### Fixed
