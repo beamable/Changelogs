@@ -5,6 +5,51 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [7.4.0]
+
+### Added
+
+- `content save` accepts `--original-files` and `--model-properties` to preserve JSON fields outside the engine's model. Use `--expected-file-hashes` for reviewed replacements. Unsafe edits exit with code 7. Files changed since load return code 8.
+- Added incoming-change classification and `--no-auto-sync` for `content ps` and `content history`. Reconciliation previews reject stale local or realm revisions.
+
+### Fixed
+
+- `content save` returns exit code 8 when a reviewed file's hash no longer matches or the file was deleted after loading or review.
+- `content history` returns all entries when `--manifest-uids` is omitted.
+- `content ps` fetches the latest realm manifest on startup. During Local Mode exit, the watcher subscribes before checking for incoming changes and leaves files untouched until activation.
+- `beam project open` supports .NET 11 by adding only missing projects to the solution.
+- `beam server serve` no longer leaks about 2 MB per command or slows down over time. Commands keep the server's logger intact.
+- CLI commands that don't need Java skip Java 8 discovery, saving about 18 ms at startup. In benchmarks, warm server commands fell from about 46 ms to 10 ms. `--java-path` help no longer probes for Java.
+- `beam server serve` streams results to Unity about 3× faster with a third of the allocations in benchmarks. The response format stays the same, and disconnecting cancels the command even without a logger.
+- Discovery reports the running CLI version, including development revisions. Telemetry collector startup and shutdown leave unrelated commands running.
+- Fixed content history pagination, watcher cancellation and cleanup, shutdown acknowledgement retries, and recovery after partial reconciliation failures.
+- `MustBeComparatorString` validates per field through `ComparatorStringKind`. Stat rules also accept `neq`, `gte`, `lte`, and long-form names (`equal`, `notequal`, `greaterthan`, `greaterthanequal`, `lessthan`, `lessthanequal`). Offer purchase rules accept `eq`, `ne`, `gt`, `ge`, `lt`, and `le`. Cohort rules accept only `eq` and `ne`. Use `ne` for nonmembers.
+
+### Changed
+
+- `content save` validates before writing and keeps files and timestamps intact when properties are equivalent. It writes changes one item at a time. Write failures exit with code 5.
+- Publishing requires a local or realm choice in `content resolve` for incoming changes and unverified history. Keep `referenceManifestId` in JSON. Empty or null values need review. Files without it fail to load.
+
+#### Other changes
+
+- `beam local run` moves services to a free port when an external process holds their port and updates routes. Detached reruns reuse reassigned ports. Docker ports, Caddy's port 8080, and stale stack processes still report conflicts. Requires matching BeamableAPI routing and Compose changes.
+- `beam local run` adds Grafana and forwards logs for all stacks, including existing ones. Use `:no-logs` to opt out. Requires a BeamableAPI checkout.
+- Local stacks with C# hosts now apply BeamableAPI's ClickHouse migrations so microservice telemetry reaches the portal. Existing stacks pick up the step automatically.
+- `beam local run <stack>:remote-ms` sets up a shared AWS tunnel on macOS and Linux. Microservices deployed to Fargate with `beam deploy release` can call back to the stack. Their logs reach the local portal. Requires AWS access and BeamableAPI's `remote-ms.json`. Use `--dry-run` to check prerequisites. Override defaults with `remoteMsRoleArn`, `remoteMsSettingsParameter`, and `remoteMsName`.
+- `beam portal --console` opens the new Portal signed in as the CLI user. Use `--portal-url` to target another deployment.
+- Implement `IMessageRailFederation<T>` for push, email, or in-game campaign delivery and user registration. The contract supports per-player results, provider batch limits via `maxBatchSize`, and retriable rejections via `OverCapacityStatus`.
+- `MailMessage.metadata` and the generated mail models carry campaign attribution (`beam_outreach` and `trackId`). Ordinary mail leaves it null.
+- `AbsMailApi` reports `beam_opened` when campaign mail is marked read, using `outreachId` and including `trackId` when present. Tracking failures leave the read state intact.
+- In `MessageRailSendResponse.params`, use `MessageRailContract.DeliveryModeKey` with `DeliveryDurable` to record `Delivered` alongside `Sent` for messages that need no separate receipt.
+- Campaign publishing uses `IFederatedMessageRail<T>.CheckMessageRailConfig()` to catch missing or invalid provider configuration. An unreadable configuration returns `UNKNOWN` and allows publishing.
+- `beam local logs --forward` sends OpenTelemetry severity so Loki can classify lines without a level keyword.
+- `beam project run` binds generated zone Portal extension clients to `BeamZoneSdk`, matching `generate-portal-extension-clients`.
+
+##### Security
+
+- Updated `Microsoft.OpenApi` and `Microsoft.OpenApi.Readers` to 1.6.31 to fix the YAML alias denial-of-service issue (GHSA-7pxr-59rr-hqj2).
+- The CLI no longer ships vulnerable versions of `System.Security.Cryptography.Xml` and `System.Security.Cryptography.Pkcs`, which `System.ServiceModel.Primitives` brought in.
+
 ## [7.3.0] - 2026-10-08
 
 ### Changed
