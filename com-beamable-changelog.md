@@ -5,7 +5,52 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [6.2.0]
+## [6.3.1]
+
+### Changed
+
+- Update CLI to 7.4.1
+
+## [6.3.0]
+
+### Added
+
+- Compare local and realm properties or read-only JSON. The Content window adds a reconciliation queue, clearer status and Inspector warnings, and saved column widths.
+- The Inspector lists the comparators each `MustBeComparatorString` field accepts and explains them in tooltips.
+- Added email-aware overloads of `IAuthApi.ConfirmPasswordUpdate` and `PlayerAccounts.ConfirmPassword`.
+
+### Fixed
+
+- Importing default content no longer fails with `ContentDeserializationException: json=''`. The import now waits for every content file to be written before reloading the Content window.
+- Realm switches run in order and notify subscribers even if content fails to load. A startup stall releases the switch after 30 seconds without sync progress. The Content window explains watcher startup failures and shutdown timeouts and offers **Retry**. A replacement watcher waits for shutdown.
+- Cancelling or timing out the Local Mode exit check keeps Local Mode on and allows retry. Pending and refused Inspector edits survive exit review, conflict resolution, and the final check.
+- CLI discovery matches development and pinned versions, avoids duplicate launches, and reports incompatible or unavailable servers. Discovery can recover after configuration changes.
+- Play Mode loads the selected namespace, including unpublished content, from a read-only snapshot in the background. Restart Play Mode to pick up edits. Content stays on the context's realm, and shutdown cancels loads and manifest refreshes.
+- Content watchers recover across mode changes, script reloads, and failures. Telemetry discovery leaves active CLI servers running.
+- `MustBeComparatorString` validates comparators per field. Stat requirements also accept `neq`, `gte`, `lte`, and the long-form names (`equal`, `notequal`, `greaterthan`, `greaterthanequal`, `lessthan`, `lessthanequal`). Offer purchase rules accept `eq`, `ne`, `gt`, `ge`, `lt`, and `le`. Cohort rules accept only `eq` and `ne`. Use `ne` for nonmembers.
+- Unity IAP 5 can reinitialize across logins, contexts, and Play Mode without domain reload. SKUs without a store product ID are skipped with a warning. Unknown store products leave purchasing available, and Steam builds use the Beamable Steam store.
+- Failed fulfillment leaves orders pending. `StartPurchase` completes for unknown SKUs, concurrent attempts (`ExistingPurchasePending`), deferred payments (`PURCHASE_DEFERRED_ERROR_CODE`, also on IAP 4), and store disconnects. Reinitializing or disposing settles purchases left in flight. Transactions close under the original account, and prices use invariant formatting.
+- Unity IAP 5 on iOS and macOS uses the App Store receipt and refreshes it during player-initiated purchases. The buying account can retry fulfillment without another charge by buying the same SKU or calling `RestorePurchases`. Startup no longer restores transactions.
+- The Inspector explains missing or invalid item and currency icons. Clear the reference, replace it with a supported Addressable asset, or import the default coin and gem icons without changing currency definitions.
+- Loading, syncing, and reverting preserve JSON fields missing from the local C# model. Inspector edits preserve them too. **Revert All** leaves these items Up to Date. Review schema changes per item before applying them. `validateSchemaDifference` controls notices only. Requires the matching CLI.
+- The Inspector shows refused saves with **Discard edit** and preserves pending edits through watcher updates from earlier saves. Schema warnings refresh after a save resolves a difference. If you close the review during Apply, refusals go to the Console with the item ID.
+
+### Changed
+
+- Update CLI to 7.4.0
+- Local Mode defaults to off and is saved per developer and project. Shared configuration values are ignored.
+- Review incoming changes and conflicts before leaving Local Mode. A new realm revision that needs review keeps Local Mode on. After exit, later publications sync normally and unrelated edits stay local.
+- Local Mode pauses auto-sync while History tracks realm publications. Resolve validation errors, conflicts, and incoming changes before publishing.
+- Choose local or realm in Issues for unverified content. Keep `referenceManifestId` in external JSON. Empty or null values need review. Files without it fail to load.
+- Beam Account login pre-fills the environment and organization from project settings and restores the last selected realm.
+- Password reset helpers and Account Management send the email the backend will require. A literal `null` in `ConfirmPassword(code, newPassword, null)` is ambiguous. Cast it to `(PlayerAccount)null` to keep the account-specific overload and refresh.
+
+#### Deprecated
+
+- Local Mode ignores `ContentConfiguration.EditorManifestID` and uses the Content window namespace. The setting remains for source compatibility.
+- Use the email-aware overloads of `IAuthApi.ConfirmPasswordUpdate` and `PlayerAccounts.ConfirmPassword`. The older overloads are obsolete, and the backend will soon require the email.
+
+## [6.2.0] - 2026-10-08
 
 ### Added
 
